@@ -2,6 +2,7 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DGJ 서비스 유지보수 문의 게시판 - 상세</title>
     <link rel="stylesheet" th:href="@{/common.css}">
     <link rel="stylesheet" th:href="@{/view_detail.css}">
@@ -102,14 +103,17 @@
             </div>
 
             <div class="button-group" sec:authorize="hasRole('USER')">
-                <!-- USER가 처리 대기 상태이면서 본인(김유저)의 글일 때만 [게시글 수정] 및 [게시글 삭제] -->
-                <a th:if="${inquiry?.status?.name() == 'WAITING' and inquiry?.requester == '김유저'}"
-                   th:href="@{/input(id=${inquiry.inquiryId})}"
+                <!-- USER가 처리 대기 상태일 때만 [게시글 수정] 및 [게시글 삭제] 표시 -->
+                <a th:if="${inquiry?.status?.name() == 'WAITING'}"
+                   th:href="${inquiry?.requester == '김유저'} ? @{/input(id=${inquiry.inquiryId})} : 'javascript:void(0);'"
+                   th:onclick="${inquiry?.requester != '김유저'} ? 'alert(\'권한이 없습니다.\'); return false;' : ''"
                    class="btn btn-primary">게시글 수정</a>
-                <form th:if="${inquiry?.status?.name() == 'WAITING' and inquiry?.requester == '김유저'}" 
-                      th:action="@{/inquiry/delete}" method="post" style="display:inline;" onsubmit="return confirm('정말 삭제하시겠습니까?');">
+                
+                <form th:if="${inquiry?.status?.name() == 'WAITING'}" 
+                      th:action="@{/inquiry/delete}" method="post" style="display:inline;" 
+                      th:onsubmit="${inquiry?.requester != '김유저'} ? 'alert(\'권한이 없습니다.\'); return false;' : 'return confirm(\'정말 삭제하시겠습니까?\');'">
                     <input type="hidden" name="inquiryId" th:value="${inquiry.inquiryId}">
-                    <button type="submit" class="btn btn-delete">게시글 삭제</button>
+                    <button type="submit" class="btn btn-delete" th:style="${inquiry?.requester != '김유저'} ? 'background-color:#ccc;cursor:not-allowed;' : ''">게시글 삭제</button>
                 </form>
             </div>
         </div>

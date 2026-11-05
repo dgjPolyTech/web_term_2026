@@ -130,4 +130,10 @@ public class InquiryController {
         inquiryService.deleteInquiry(inquiryId);
         return "redirect:/main";
     }
+
+    // 사용자 정보 페이지: http://localhost:8080/user-info
+    @GetMapping("/user-info")
+    public String userInfo() {
+        return "view_user_info";
+    }
 }
